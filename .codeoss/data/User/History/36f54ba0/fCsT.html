@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <p>hello<
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean Knowledge Deck</title>
+  <style>
+    :root {
+      /* Subtle Palette */
+      --bg-color: #545781; 
+      --text-main: #2d3436;
+      --text-muted: #636e72;
+      --accent-color: #4a69bd;
+      --card-front: #ffffff;
+      --card-back: linear-gradient(135deg, #6a89cc 0%, #4a69bd 100%);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      font-weight: 300;
+      color: var(--text-main);
+      margin-bottom: 30px;
+      letter-spacing: -0.5px;
+    }
+
+    /* Controls */
+    .controls {
+      margin-bottom: 40px;
+    }
+
+    button {
+      padding: 12px 24px;
+      border: 1px solid #dcdde1;
+      border-radius: 8px;
+      background: white;
+      color: var(--text-main);
+      font-size: 0.9em;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button:hover {
+      background: #fdfdfd;
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    /* Grid Layout */
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    /* Card Structure */
+    .card {
+      height: 200px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      padding: 30px;
+      box-sizing: border-box;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    /* Front styling */
+    .front {
+      background-color: var(--card-front);
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .category {
+      position: absolute;
+      top: 20px;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      font-weight: 700;
+    }
+
+    /* Back styling */
+    .back {
+      background: var(--card-back);
+      color: white;
+      transform: rotateY(180deg);
+      font-size: 1.1em;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Knowledge Deck</h1>
+  
+  <div class="controls">
+    <button onclick="shuffleCards()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+      Shuffle Deck
+    </button>
+  </div>
+
+  <div class="card-container" id="cardGrid"></div>
+
+  <script>
+    const data = [
+      { category: "Fundamentals", question: "What does HTML stand for?", answer: "HyperText Markup Language" },
+      { category: "Styling", question: "What is the CSS Box Model?", answer: "Content, Padding, Border, and Margin" },
+      { category: "Logic", question: "Difference between '==' and '==='?", answer: "== checks value, === checks value and type" },
+      { category: "Architecture", question: "What is a REST API?", answer: "A standard for web services to communicate over HTTP" },
+      { category: "Git", question: "What is a 'Merge Conflict'?", answer: "When two branches have competing edits to the same file" },
+      { category: "Performance", question: "What is Lazy Loading?", answer: "Delaying initialization of resources until they are needed" },
+      { category: "Security", question: "What is XSS?", answer: "Cross-Site Scripting: injecting malicious scripts into web pages" },
+      { category: "Database", question: "What is an Index?", answer: "A structure that speeds up data retrieval in a table" }
+    ];
+
+    const grid = document.getElementById('cardGrid');
+
+    function createCard(item) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.onclick = () => card.classList.toggle('flipped');
+
+      card.innerHTML = `
+        <div class="card-inner">
+          <div class="card-face front">
+            <span class="category">${item.category}</span>
+            ${item.question}
+          </div>
+          <div class="card-face back">
+            ${item.answer}
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    function renderCards(items) {
+      grid.innerHTML = '';
+      items.forEach(item => grid.appendChild(createCard(item)));
+    }
+
+    function shuffleCards() {
+      for (let i = data.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [data[i], data[j]] = [data[j], data[i]];
+      }
+      renderCards(data);
+    }
+
+    renderCards(data);
+  </script>
+</body>
+</html>

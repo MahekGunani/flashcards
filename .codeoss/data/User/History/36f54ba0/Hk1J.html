@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Flash Cards</title>
+  <style>
+    :root {
+      --primary-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --card-bg-front: #ffffff;
+      --card-bg-back: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+      --text-color: #333;
+      --bg-color: #1e1e2f;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-weight: 300;
+      letter-spacing: 2px;
+    }
+
+    /* Controls */
+    .controls {
+      margin-bottom: 30px;
+      display: flex;
+      gap: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 25px;
+      background: var(--primary-grad);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(118, 75, 162, 0.6);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    /* Grid Layout */
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      width: 100%;
+      max-width: 1200px;
+      perspective: 1000px;
+    }
+
+    /* Card Structure */
+    .card {
+      background-color: transparent;
+      height: 200px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy effect */
+      transform-style: preserve-3d;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden; /* Safari */
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 15px;
+      padding: 20px;
+      box-sizing: border-box;
+      font-size: 1.2em;
+    }
+
+    /* Front styling */
+    .front {
+      background-color: var(--card-bg-front);
+      color: var(--text-color);
+    }
+
+    .front::after {
+      content: '?';
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 4rem;
+      color: rgba(0,0,0,0.05);
+      font-weight: bold;
+    }
+
+    .category {
+      font-size: 0.7em;
+      text-transform: uppercase;
+      color: #888;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    /* Back styling */
+    .back {
+      background: var(--card-bg-back);
+      color: #1a4a38;
+      transform: rotateY(180deg);
+      font-weight: bold;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🧠 Knowledge Deck</h1>
+  
+  <div class="controls">
+    <button onclick="shuffleCards()">🔀 Shuffle Cards</button>
+  
+  </div>
+
+  <div class="card-container" id="cardGrid">
+    </div>
+
+  <script>
+    // 1. The Data Source (Easy to edit!)
+    const data = [
+      { category: "Web", question: "What is HTML?", answer: "HyperText Markup Language" },
+      { category: "Web", question: "What is CSS?", answer: "Cascading Style Sheets" },
+      { category: "Language", question: "What is JavaScript?", answer: "A scripting language for interactivity" },
+      { category: "Concept", question: "What is an API?", answer: "Application Programming Interface" },
+      { category: "Tools", question: "What is Git?", answer: "A version control system" },
+      { category: "Web", question: "What is the DOM?", answer: "Document Object Model" },
+      { category: "Protocol", question: "What is HTTP?", answer: "HyperText Transfer Protocol" },
+      { category: "Database", question: "What is SQL?", answer: "Structured Query Language" }
+    ];
+
+    const grid = document.getElementById('cardGrid');
+
+    // 2. Function to create HTML for a card
+    function createCard(item) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.onclick = () => card.classList.toggle('flipped');
+
+      card.innerHTML = `
+        <div class="card-inner">
+          <div class="card-face front">
+            <span class="category">${item.category}</span>
+            ${item.question}
+          </div>
+          <div class="card-face back">
+            ${item.answer}
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    // 3. Render function
+    function renderCards(items) {
+      grid.innerHTML = ''; // Clear existing
+      items.forEach(item => {
+        grid.appendChild(createCard(item));
+      });
+    }
+
+    // 4. Shuffle Logic
+    function shuffleCards() {
+      // Fisher-Yates shuffle algorithm
+      for (let i = data.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [data[i], data[j]] = [data[j], data[i]];
+      }
+      renderCards(data);
+    }
+
+    // 5. Reset Logic (Flip all back to front)
+    function resetCards() {
+      const allCards = document.querySelectorAll('.card');
+      allCards.forEach(card => card.classList.remove('flipped'));
+    }
+
+    // Initial Load
+    renderCards(data);
+
+  </script>
+</body>
+</html>
